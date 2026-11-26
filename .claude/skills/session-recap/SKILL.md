@@ -16,13 +16,14 @@ re-explaining anything.
 - `git log --oneline -10` and `git status --short` -- what actually landed vs. what's
   uncommitted right now.
 - If `.claude/tasks/` exists: run `python3 scripts/tasks_status.py` (ticket-workflow tier) for
-  counts by status and which tickets are `ready` (the frontier) or `blocked`. If the directory
+  counts by status and which tickets are `blocked`, and `--frontier` for the tickets that can be
+  started now (`ready` with every `depends_on` done; `ready` alone may still be waiting). If the directory
   or script doesn't exist, skip this silently -- it just means that tier isn't installed.
 
 ## 2. Report three short sections
 - **Done** -- what's landed, from commits and resolved decisions.
 - **In progress** -- from `active.md`'s Status section if present, otherwise inferred from
-  uncommitted changes or `in_progress` tickets.
+  uncommitted changes or `in-progress` tickets.
 - **Next** -- the concrete next step: `active.md`'s "resume here" marker, or the ticket
   frontier, or ask the user if neither gives a clear answer.
 

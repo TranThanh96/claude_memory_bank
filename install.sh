@@ -158,6 +158,15 @@ HOOK
     chmod +x "$hook_dst"
     precommit_msg="installed: .git/hooks/pre-commit (warns before commit if memory looks stale)"
   fi
+  # core.hooksPath (often set globally by a hook manager) makes git ignore .git/hooks/ entirely.
+  hooks_path="$(git -C "$TARGET_DIR" config core.hooksPath 2>/dev/null || true)"
+  if [[ -n "$hooks_path" ]]; then
+    precommit_msg="$precommit_msg
+WARNING: core.hooksPath is set ($hooks_path), so git ignores .git/hooks/ and the
+memory check will NOT run on commit. Add this line to $hooks_path/pre-commit, before any exec line
+(it does nothing in repos without the memory bank, and never blocks a commit):
+  [ -f scripts/pre_commit_memory_check.py ] && python3 scripts/pre_commit_memory_check.py || true"
+  fi
 fi
 
 echo "== claude_memory_bank install (v3): $TARGET_DIR =="

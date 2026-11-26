@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -25,6 +26,7 @@ class Project:
         self.root = root
         self.env = {**os.environ, "CLAUDE_PROJECT_DIR": str(root), "TMPDIR": str(tmpdir)}
         self.env.pop("MEMORY_NUDGE_MIN_FILES", None)
+        self.env.pop("MEMORY_NUDGE", None)
 
     def sh(self, *cmd: str, check: bool = True) -> subprocess.CompletedProcess:
         return subprocess.run(cmd, cwd=self.root, env=self.env, capture_output=True, text=True, check=check)
@@ -108,6 +110,14 @@ class TestInstaller(TemplateTestCase):
         self.assertTrue(hook.is_file())
         self.assertTrue(os.access(hook, os.X_OK))
         self.assertIn("pre_commit_memory_check.py", hook.read_text())
+
+    def test_warns_when_core_hooks_path_hides_git_hooks(self):
+        self.p.git("config", "core.hooksPath", "/some/hook-manager")
+        for k in [k for k in self.p.env if k.startswith("GIT_CONFIG_")]:
+            del self.p.env[k]  # an env-level hooksPath (as when running these tests) would win
+        res = self.p.sh("bash", str(TEMPLATE / "install.sh"), str(self.p.root))
+        self.assertIn("core.hooksPath is set (/some/hook-manager)", res.stdout)
+        self.assertIn("python3 scripts/pre_commit_memory_check.py || true", res.stdout)
 
     def test_does_not_overwrite_existing_git_pre_commit_hook(self):
         hook = self.p.root / ".git/hooks/pre-commit"
@@ -358,6 +368,11 @@ class TestPreCommitCheck(TemplateTestCase):
         res = self.check()
         self.assertEqual((res.returncode, res.stderr), (0, ""))
 
+    def test_memory_nudge_0_disables_drift_check(self):
+        self.touch_and_stage(10)
+        res = self.check({"MEMORY_NUDGE": "0"})
+        self.assertEqual((res.returncode, res.stderr), (0, ""))
+
     def test_reports_memory_over_budget_even_with_drift_disabled(self):
         self.p.write(".claude/memory/decisions.md", "".join(f"- d{i}\n" for i in range(200)))
         res = self.check({"MEMORY_NUDGE_MIN_FILES": "0", "MEMORY_NUDGE_MIN_COMMITS": "0"})
@@ -432,6 +447,39 @@ class TestMemoryLint(TemplateTestCase):
         self.assertNotIn("not gitignored", self.p.lint().stdout)
         (self.p.root / ".gitignore").write_text("")
         self.assertIn("active.md is not gitignored", self.p.lint().stdout)
+
+
+class TestSkillReferences(unittest.TestCase):
+    """Every skill a file names must exist, so a rename or removal can't leave a dangling name."""
+
+    # Skills of the layers above (ticket workflow, init setup) and Claude Code built-ins.
+    OTHER = {"init-agent", "run-tickets", "to-tickets", "to-spec", "grill-with-docs", "spec-review",
+             "clear", "context", "hooks", "compact", "memory"}
+    SLASH = re.compile(r"(?<![\w.~/<`-])`?/([a-z][a-z0-9-]+)")
+    BACKTICKED = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`")
+    NOT_SKILLS = {"in-progress"}
+
+    @staticmethod
+    def prose_lines(path: Path):
+        fenced = False
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+            elif not fenced:
+                yield n, line
+
+    def test_named_skills_exist(self):
+        skills = {d.name for d in (TEMPLATE / ".claude" / "skills").iterdir() if d.is_dir()}
+        known = skills | self.OTHER
+        files = sorted((TEMPLATE / ".claude").rglob("*.md")) + [TEMPLATE / "CLAUDE.md"]
+        dangling = []
+        for path in files:
+            for n, line in self.prose_lines(path):
+                names = set(self.SLASH.findall(line))
+                names |= set(self.BACKTICKED.findall(line)) - self.NOT_SKILLS
+                dangling += [f"{path.relative_to(TEMPLATE)}:{n}: {name}"
+                             for name in sorted(names - known)]
+        self.assertEqual(dangling, [])
 
 
 if __name__ == "__main__":

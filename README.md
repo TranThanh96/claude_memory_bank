@@ -132,7 +132,7 @@ rules are in [`.claude/rules/memory-files.md`](.claude/rules/memory-files.md).
 | --- | --- |
 | New session says "No work in progress is recorded" | Normal until the first "update memory", and after a task is finished |
 | Claude doesn't know where the task stopped | `active.md` wasn't updated at the end of the last session. Say "update memory" before you stop |
-| Pre-commit warns "N file(s) changed across M commit(s) since .claude/memory/ was last updated" | Say "update memory". Tune with `MEMORY_NUDGE_MIN_FILES` (default 3) and `MEMORY_NUDGE_MIN_COMMITS` (default 5); `0` turns a signal off |
+| Pre-commit warns "N file(s) changed across M commit(s) since .claude/memory/ was last updated" | Say "update memory". Tune with `MEMORY_NUDGE_MIN_FILES` (default 3) and `MEMORY_NUDGE_MIN_COMMITS` (default 5); `0` turns a signal off; `MEMORY_NUDGE=0` turns the whole drift check off (`/run-tickets` subagents commit with it) |
 | Pre-commit or lint reports "`src/…` does not exist" | A memory entry cites a moved or deleted file. Update the entry, or run `/memory-audit` |
 | `active.md` disappeared | It's gitignored: `git clean -fdx` and removing the worktree delete it, and it doesn't sync across machines. Use `git clean -fd` to keep ignored files |
 | Two sessions overwrite each other's `active.md` | They share one checkout. Give each parallel session its own `git worktree` |

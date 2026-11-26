@@ -12,7 +12,9 @@ Two checks, both warnings to stderr, never blocking (exit 0 always):
     the last commit that touched .claude/memory/ and the last write of the
     gitignored active.md (which never shows up in git log). Tune with MEMORY_NUDGE_MIN_FILES
     (default 3) and MEMORY_NUDGE_MIN_COMMITS (default 5); either crossing its
-    threshold warns, both 0 disables this check.
+    threshold warns, both 0 disables this check. MEMORY_NUDGE=0 also disables
+    it: /run-tickets subagents commit with it set, since updating memory is the
+    main agent's job, not theirs.
 """
 from __future__ import annotations
 
@@ -68,6 +70,9 @@ def main() -> int:
 
     for line in lint_errors():
         print(f"pre-commit: memory-lint {line}", file=sys.stderr)
+
+    if os.environ.get("MEMORY_NUDGE") == "0":
+        return 0
 
     file_threshold = int(os.environ.get("MEMORY_NUDGE_MIN_FILES", "3"))
     commit_threshold = int(os.environ.get("MEMORY_NUDGE_MIN_COMMITS", "5"))
