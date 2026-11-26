@@ -41,7 +41,7 @@
 | File | Read when |
 | --- | --- |
 | `active.md` (local, gitignored) | Injected at session start. A subagent without it in context: read it if the current task is unclear |
-| `decisions.md` | Before a design choice, a public-interface change or a new dependency |
+| `decisions.md` (+ `docs/adr/` if it exists) | Before a design choice, a public-interface change or a new dependency |
 | `patterns.md` | Before implementing a feature, module or test |
 | `troubleshooting.md` | When a bug or failure has no obvious cause |
 

@@ -26,7 +26,9 @@ Overwrite it with these sections, ≤40 lines in total:
 If the task is finished, delete `active.md` after step 3 instead.
 
 ## 3. Durable knowledge (only if this session produced some)
-- Decision made or replaced → `decisions.md`
+- Decision made or replaced → `decisions.md`. If the project keeps ADRs in `docs/adr/` (ticket-workflow
+  tier) and the decision is architectural, the ADR is the record: write it there if it doesn't exist yet,
+  and keep only a one-line pointer to it in `decisions.md`
 - Tricky bug fixed → `troubleshooting.md`
 - Recurring pattern established → `patterns.md`
 - A pattern or decision for one module only → that module's path-scoped rule (see memory-files.md)

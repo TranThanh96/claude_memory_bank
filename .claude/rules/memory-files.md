@@ -9,7 +9,8 @@ paths:
 - `active.md` is local (gitignored) and a snapshot for the next session: overwrite it, never append a log.
   Delete it when the task is finished, after moving durable knowledge to the files below.
 - `decisions.md`: newest first. When a decision is replaced, shrink the old entry to its heading with
-  `— superseded by <newer heading>`, or delete it; `git log -p` keeps the full text.
+  `— superseded by <newer heading>`, or delete it; `git log -p` keeps the full text. When an ADR in
+  `docs/adr/` records the decision, the entry is one line pointing to it — never a second copy.
 - `troubleshooting.md`: symptom / cause / fix / file reference, max ~5 lines each. Delete entries a fix made obsolete.
 - `patterns.md`: one canonical example file per pattern; no pasted code.
 - Size budgets live in `scripts/memory-lint.py`. Over budget → merge or remove stale entries, don't just trim words.

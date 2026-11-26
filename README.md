@@ -35,7 +35,7 @@ new session / /clear / resume / after compaction
 **Requirements:** `git`, `python3` (standard library only — no `pip install`, no `jq`).
 
 This is the memory-bank layer only. If you also want spec-first planning for large features and
-tickets you can delegate across Claude, Codex, and Antigravity, see
+tickets the main agent dispatches to Claude subagents, see
 [claude_ticket_workflow](https://github.com/TranThanh96/claude_ticket_workflow) — install this
 repo first, that one on top. Using Claude Code and want both installed together with a guided
 `/init-agent` command? See [claude_init_setup](https://github.com/TranThanh96/claude_init_setup).
@@ -116,6 +116,7 @@ What `active.md` looks like — Claude writes it; you rarely edit it by hand:
 | --- | --- | --- |
 | stopped mid-task | `.claude/memory/active.md` | No — local to this checkout |
 | made a design choice others must follow | `.claude/memory/decisions.md` | Yes, committed |
+| made a hard-to-reverse architectural decision (ticket-workflow tier) | an ADR in `docs/adr/`, plus a one-line pointer in `decisions.md` | Yes |
 | settled on "how we do X here" | `.claude/memory/patterns.md` | Yes |
 | fixed a bug whose cause wasn't obvious | `.claude/memory/troubleshooting.md` | Yes |
 | learned something true for one module only | `.claude/rules/<module>.md` with `paths:` | Yes — loads only when that module is touched |
